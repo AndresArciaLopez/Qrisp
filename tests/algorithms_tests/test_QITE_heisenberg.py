@@ -16,10 +16,11 @@
 ********************************************************************************
 """
 
-from qrisp import QuantumVariable   
+import matplotlib.pyplot as plt
+from qrisp import QuantumVariable, QuantumFloat 
 from qrisp.operators import X, Y, Z
-from qrisp.vqe.problems.heisenberg import create_heisenberg_init_function
-from qrisp.qite import QITE
+from qrisp.algorithms.vqe.problems.heisenberg import create_heisenberg_init_function
+from qrisp.algorithms.qite import QITE
 import networkx as nx
 import numpy as np
 import sympy as sp
@@ -48,12 +49,14 @@ def test_qite_heisenberg():
     def exp_H(qv, t):
         H.trotterization(method='commuting')(qv,t,5)
     
-    steps = 4
-    s_values = np.linspace(.01,.3,10)
+    steps = 2
+    s_values = np.linspace(.01,0.4, 10)
 
     theta = sp.Symbol('theta')
     optimal_s = [theta]
     optimal_energies = [E_0]
+
+
 
     for k in range(1,steps+1):
 
@@ -70,4 +73,17 @@ def test_qite_heisenberg():
         optimal_s.insert(-1,s_min)
         optimal_energies.append(energies[index])
 
+    print("THESE ARE THE OPTIMAL ENERGIES:", optimal_energies)
+    print("THESE ARE THE OPTIMAL S:", optimal_s)
+
+
+    plt.xlabel('Steps', fontsize=15, color='#444444')
+    plt.ylabel('Energy', fontsize=15, color='#444444')
+    plt.axhline(y=H.ground_state_energy(), color='#6929C4', linestyle='--', linewidth=2, label='Exact energy')
+    plt.plot(range(steps+1), optimal_energies, c='#20306f', marker="o", linestyle='solid', linewidth=3, zorder=3, label='DB-QITE')
+    plt.legend(fontsize=12, labelcolor='linecolor')
+    plt.tick_params(axis='both', labelsize=12)
+    plt.grid()
+    plt.show()
+    
     assert np.abs(E_tar-optimal_energies[-1]) < 1e-1

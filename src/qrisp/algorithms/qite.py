@@ -182,7 +182,7 @@ def QITE(qarg, U_0, exp_H, s, k, method="GC"):
         if k == 0:
             U_0(qarg)
         else:
-            s_ = sp.sqrt(s[k - 1])
+            s_ = s[k - 1]
 
             def conjugator(qarg):
                 with invert():
